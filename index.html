@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Student Portal</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8;
+           min-height: 100vh; display: flex; align-items: center;
+           justify-content: center; padding: 20px; }
+    .hub { max-width: 600px; text-align: center; }
+    .hub h1 { color: #1e3a8a; margin-bottom: 6px; }
+    .hub p { color: #64748b; margin-bottom: 30px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .tile { display: block; text-decoration: none; background: #fff;
+            border: 1px solid #e2e8f0; border-radius: 14px; padding: 24px;
+            color: #1e3a8a; box-shadow: 0 3px 10px rgba(30,58,138,0.08);
+            transition: transform 0.15s, box-shadow 0.15s; }
+    .tile:hover { transform: translateY(-3px);
+                  box-shadow: 0 8px 20px rgba(30,58,138,0.15); }
+    .tile .emoji { font-size: 2.4rem; display: block; margin-bottom: 10px; }
+    .tile h2 { font-size: 1.1rem; margin-bottom: 6px; }
+    .tile p { font-size: 0.82rem; color: #64748b; }
+  </style>
+</head>
+<body>
+  <div class="hub">
+    <h1>🎓 Student Portal</h1>
+    <p>Choose a module</p>
+    <div class="grid">
+      <a class="tile" href="attendance.html">
+        <span class="emoji">📋</span>
+        <h2>Attendance</h2>
+        <p>Track daily student attendance</p>
+      </a>
+      <a class="tile" href="result.html">
+        <span class="emoji">📊</span>
+        <h2>Results</h2>
+        <p>Marks, grades & class performance</p>
+      </a>
+    </div>
+  </div>
+</body>
+</html>
