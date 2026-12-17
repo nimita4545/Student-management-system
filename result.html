@@ -1,437 +1,325 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Student Result Management System</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Result System</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; font-family: system-ui, 'Segoe UI', Roboto, sans-serif; }
   body {
-    font-family: 'Segoe UI', Tahoma, sans-serif;
-    background: #f5f1e8;
-    color: #2d2416;
-    padding: 24px 16px;
+    background: #f4f7fc; margin: 0; padding: 20px;
+    display: flex; flex-direction: column; align-items: center; min-height: 100vh;
   }
-  header { text-align: center; margin-bottom: 22px; }
-  header h1 { font-size: 1.7rem; color: #8b5e34; margin-bottom: 4px; }
-  header p { color: #7c6a52; font-size: 0.9rem; }
-
-  .container { max-width: 1100px; margin: 0 auto; }
-
-  .card {
-    background: #fff;
-    border: 1px solid #e6dcc9;
-    border-radius: 14px;
-    padding: 18px;
-    margin-bottom: 18px;
-    box-shadow: 0 3px 10px rgba(139,94,52,0.08);
+  .container {
+    max-width: 1200px; width: 100%; background: white;
+    border-radius: 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+    padding: 28px 28px 36px;
   }
-
-  /* Summary */
-  .summary {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 12px;
-    margin-bottom: 18px;
+  h1 { font-size: 2rem; font-weight: 500; color: #1e293b; margin: 0 0 6px 0; }
+  .subhead {
+    color: #475569; margin-bottom: 24px; font-size: 0.95rem;
+    border-left: 4px solid #059669; padding-left: 14px;
+    background: #f8fafc; border-radius: 0 10px 10px 0; line-height: 1.5;
   }
-  .stat-card {
-    background: #fff;
-    border: 1px solid #e6dcc9;
-    border-radius: 14px;
-    padding: 16px;
-    text-align: center;
-    box-shadow: 0 3px 10px rgba(139,94,52,0.08);
+  .nav { margin-bottom: 22px; }
+  .nav a {
+    display: inline-block; padding: 10px 22px; margin-right: 10px;
+    background: #e2e8f0; color: #1e293b; text-decoration: none;
+    border-radius: 40px; font-weight: 500; font-size: 0.9rem;
+    transition: all 0.15s;
   }
-  .stat-card .value {
-    font-size: 1.7rem;
-    font-weight: 700;
-    color: #8b5e34;
-    font-variant-numeric: tabular-nums;
+  .nav a:hover { background: #cbd5e1; }
+  .nav a.active { background: #059669; color: white; }
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; margin-bottom: 20px; gap: 14px;
   }
-  .stat-card .value.small { font-size: 1.05rem; }
-  .stat-card .label {
-    font-size: 0.78rem;
-    color: #7c6a52;
-    margin-top: 4px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+  .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+  button {
+    background: white; border: 1px solid #cbd5e1; padding: 10px 20px;
+    border-radius: 40px; font-weight: 500; font-size: 0.9rem;
+    cursor: pointer; transition: all 0.15s; color: #1e293b;
   }
-
-  /* Form */
-  .form-row {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
+  button:hover { background: #f1f5f9; border-color: #94a3b8; }
+  button.success {
+    background: #059669; border-color: #059669; color: white;
+    box-shadow: 0 6px 12px rgba(5,150,105,0.18);
   }
-  .form-row input {
-    flex: 1;
-    min-width: 140px;
-    padding: 10px 12px;
-    border: 1px solid #d6c8b0;
-    border-radius: 8px;
-    font-size: 0.9rem;
-    outline: none;
-    background: #fff;
+  button.success:hover { background: #047857; border-color: #047857; }
+  button.primary {
+    background: #2563eb; border-color: #2563eb; color: white;
   }
-  .form-row input:focus { border-color: #8b5e34; }
-  .form-row input::placeholder { color: #a3957f; }
-
-  .btn {
-    border: none;
-    border-radius: 8px;
-    padding: 10px 16px;
-    font-size: 0.88rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s, transform 0.1s;
-    color: #fff;
-  }
-  .btn:active { transform: scale(0.96); }
-  .btn-primary { background: #8b5e34; }
-  .btn-primary:hover { background: #714a29; }
-  .btn-danger  { background: #dc2626; }
-  .btn-danger:hover { background: #b91c1c; }
-
-  .add-subjects {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .add-subjects input {
-    flex: 1;
-    min-width: 110px;
-    padding: 9px 12px;
-    border: 1px solid #d6c8b0;
-    border-radius: 8px;
-    font-size: 0.88rem;
-    outline: none;
-  }
-  .add-subjects input:focus { border-color: #8b5e34; }
-
-  /* Controls */
-  .controls {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    align-items: center;
-    margin-bottom: 14px;
-  }
-  .controls input {
-    padding: 9px 12px;
-    border: 1px solid #d6c8b0;
-    border-radius: 8px;
-    font-size: 0.88rem;
-    outline: none;
-    flex: 1;
-    min-width: 180px;
-  }
-  .controls input:focus { border-color: #8b5e34; }
-
-  /* Table */
-  .table-wrap {
-    overflow: auto;
-    max-height: 55vh;
-    border-radius: 10px;
-    border: 1px solid #e6dcc9;
+  button.primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
+  .stats {
+    display: flex; gap: 26px; background: #f8fafc; padding: 12px 24px;
+    border-radius: 60px; font-weight: 500; color: #1e293b;
+    border: 1px solid #e2e8f0; font-size: 0.9rem;
   }
   table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.85rem;
-    min-width: 760px;
+    width: 100%; border-collapse: collapse; background: white;
+    border-radius: 16px; overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03); font-size: 0.9rem;
   }
-  thead th {
-    position: sticky;
-    top: 0;
-    background: #8b5e34;
-    color: #fff;
-    padding: 11px 12px;
-    text-align: left;
-    white-space: nowrap;
-    z-index: 2;
+  th {
+    text-align: left; padding: 12px; background: #f1f5f9;
+    font-weight: 600; color: #1e293b; border-bottom: 2px solid #cbd5e1;
+    font-size: 0.8rem; letter-spacing: 0.02em; text-transform: uppercase;
   }
-  tbody td {
-    padding: 9px 12px;
-    border-bottom: 1px solid #f0e8d8;
-    white-space: nowrap;
+  td { padding: 9px 12px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  .student-id {
+    font-weight: 600; color: #0f172a; background: #f1f5f9;
+    border-radius: 30px; padding: 4px 10px; display: inline-block;
+    font-size: 0.8rem; min-width: 56px; text-align: center;
   }
-  tbody tr:nth-child(even) td { background: #fbf8f2; }
-  tbody tr:hover td { background: #f5ebdc; }
-
-  .grade {
-    display: inline-block;
-    padding: 3px 10px;
-    border-radius: 20px;
-    font-weight: 700;
-    font-size: 0.78rem;
+  .name-cell { font-weight: 500; color: #0f172a; white-space: nowrap; }
+  .mark-input {
+    width: 90px; padding: 6px 8px; border: 1px solid #cbd5e1;
+    border-radius: 10px; font-size: 0.9rem; text-align: center;
+    background: white;
   }
-  .grade.A { background: #dcfce7; color: #166534; }
-  .grade.B { background: #dbeafe; color: #1e40af; }
-  .grade.C { background: #fef3c7; color: #92400e; }
-  .grade.D { background: #ffedd5; color: #9a3412; }
-  .grade.F { background: #fee2e2; color: #991b1b; }
-
-  .pass-badge { color: #16a34a; font-weight: 600; }
-  .fail-badge { color: #dc2626; font-weight: 600; }
-
-  .del-btn {
-    background: #fee2e2;
-    color: #991b1b;
-    border: none;
-    border-radius: 6px;
-    padding: 5px 10px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    cursor: pointer;
+  .mark-input:focus {
+    outline: 2px solid #059669; border-color: transparent;
   }
-  .del-btn:hover { background: #fecaca; }
-
-  .empty-msg { text-align: center; padding: 30px; color: #a3957f; font-style: italic; }
-
-  .toast {
-    position: fixed;
-    bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%) translateY(100px);
-    background: #8b5e34;
-    color: #fff;
-    padding: 12px 20px;
-    border-radius: 10px;
-    font-size: 0.9rem;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-    transition: transform 0.3s;
-    z-index: 200;
+  .result-badge {
+    font-weight: 600; padding: 5px 14px; border-radius: 30px;
+    font-size: 0.8rem; display: inline-block;
   }
-  .toast.show { transform: translateX(-50%) translateY(0); }
-  .toast.error { background: #dc2626; }
-  .toast.success { background: #16a34a; }
+  .result-badge.published {
+    background: #059669; color: white;
+  }
+  .result-badge.not-published {
+    background: #f1f5f9; color: #475569;
+  }
+  .grade-badge {
+    font-weight: 600; padding: 4px 10px; border-radius: 30px;
+    font-size: 0.8rem; display: inline-block;
+  }
+  .grade-A { background: #dcfce7; color: #166534; }
+  .grade-B { background: #dbeafe; color: #1e40af; }
+  .grade-C { background: #fef9c3; color: #854d0e; }
+  .grade-D { background: #ffedd5; color: #9a3412; }
+  .grade-F { background: #fee2e2; color: #991b1b; }
+  .scroll-wrapper { overflow-x: auto; border-radius: 16px; margin-bottom: 12px; }
+  .footer-note {
+    margin-top: 10px; font-size: 0.85rem; color: #64748b;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .save-status { color: #059669; font-weight: 500; }
 </style>
 </head>
 <body>
+<div class="container">
+  <h1>Result System</h1>
+  <div class="subhead">50 students · Enter marks and publish results</div>
 
-  <header>
-    <h1>📊 Student Result Management System</h1>
-    <p>Track marks, grades, and class performance</p>
-  </header>
+  <div class="nav">
+    <a href="attendance.html">Attendance</a>
+    <a href="result.html" class="active">Result / Marks</a>
+  </div>
 
-  <div class="container">
-    <!-- Summary -->
-    <div class="summary" id="summary"></div>
-
-    <!-- Add result form -->
-    <div class="card">
-      <div class="form-row">
-        <input type="text" id="studentName" placeholder="Student name" />
-        <input type="text" id="studentRoll" placeholder="Roll number" />
-      </div>
-      <div class="add-subjects" id="subjectInputs">
-        <input type="number" id="maths"   placeholder="Maths (0–100)"   min="0" max="100" />
-        <input type="number" id="science" placeholder="Science (0–100)" min="0" max="100" />
-        <input type="number" id="english" placeholder="English (0–100)" min="0" max="100" />
-      </div>
-      <div class="form-row" style="margin-top:10px;margin-bottom:0;">
-        <button class="btn btn-primary" id="addBtn">➕ Add Result</button>
-      </div>
+  <div class="toolbar">
+    <div class="btn-group">
+      <button id="publishResultsBtn" class="success">Publish results</button>
+      <button id="clearResultsBtn">Clear all results</button>
     </div>
-
-    <!-- Search -->
-    <div class="card">
-      <div class="controls">
-        <input type="text" id="searchInput" placeholder="🔍 Search student by name or roll..." />
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Name</th>
-              <th>Roll</th>
-              <th>Maths</th>
-              <th>Science</th>
-              <th>English</th>
-              <th>Total</th>
-              <th>%</th>
-              <th>Grade</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="tbody"></tbody>
-        </table>
-      </div>
+    <div class="stats">
+      <span>Total: <strong id="totalStudents">50</strong></span>
+      <span>Published: <strong id="publishedCount">0</strong></span>
+      <span>With Marks: <strong id="marksCount">0</strong></span>
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <div class="scroll-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Student Name</th>
+          <th>Marks (0–100)</th>
+          <th>Grade</th>
+          <th>Result</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="footer-note">
+    <span>Enter marks, then click Publish results to finalize.</span>
+    <span id="saveStatus" class="save-status"></span>
+  </div>
+</div>
 
 <script>
-  const KEY = "rms_results";
+(function() {
+  const STORAGE_KEY = 'studentSystemData_v1';
+  const FIRST_NAMES = [
+    "Aarav","Vivaan","Aditya","Vihaan","Arjun","Sai","Reyansh","Ayaan","Krishna","Ishaan",
+    "Ananya","Diya","Aadhya","Saanvi","Pari","Anika","Navya","Avni","Myra","Sara",
+    "Rohan","Aryan","Kabir","Dhruv","Rudra","Yash","Vedant","Aarush","Dev","Shaurya",
+    "Ira","Riya","Kavya","Nitya","Tanvi","Pihu","Khushi","Siya","Trisha","Mira",
+    "Neel","Om","Parth","Ranbir","Shivansh","Tejas","Uday","Veer","Yuvan","Zain"
+  ];
+  const LAST_NAMES = [
+    "Sharma","Verma","Patel","Reddy","Nair","Iyer","Gupta","Mehta","Joshi","Desai",
+    "Kulkarni","Rao","Kapoor","Malhotra","Chopra","Bhatia","Sinha","Roy","Dutta","Banerjee",
+    "Khan","Ahmed","Ali","Sheikh","Ansari","Qureshi","Mirza","Siddiqui","Farooqui","Rizvi",
+    "Pillai","Menon","Nambiar","Thakur","Chauhan","Rathore","Solanki","Parmar","Vyas","Trivedi",
+    "Naidu","Naicker","Naidoo","Pillay","Moodley","Govender","Singh","Kaur","Gill","Sandhu"
+  ];
 
-  function getResults() {
-    return JSON.parse(localStorage.getItem(KEY) || "[]");
-  }
-  function saveResults(arr) {
-    localStorage.setItem(KEY, JSON.stringify(arr));
-  }
-
-  let toastTimer = null;
-  function showToast(msg, type = "") {
-    const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.className = "toast show " + type;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.className = "toast " + type; }, 2400);
-  }
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, (c) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[c]));
-  }
-
-  /* ============================================================
-     CALCULATE RESULT
-  ============================================================ */
-  function calcResult(r) {
-    const total = r.maths + r.science + r.english;
-    const percentage = total / 3;
-    let grade = "F";
-    if (percentage >= 90) grade = "A";
-    else if (percentage >= 75) grade = "B";
-    else if (percentage >= 60) grade = "C";
-    else if (percentage >= 45) grade = "D";
-    const passed = r.maths >= 33 && r.science >= 33 && r.english >= 33;
-    return { total, percentage, grade, passed };
-  }
-
-  /* ============================================================
-     ADD
-  ============================================================ */
-  document.getElementById("addBtn").addEventListener("click", () => {
-    const name = document.getElementById("studentName").value.trim();
-    const roll = document.getElementById("studentRoll").value.trim();
-    const maths = +document.getElementById("maths").value;
-    const science = +document.getElementById("science").value;
-    const english = +document.getElementById("english").value;
-
-    if (!name || !roll) { showToast("Enter name and roll", "error"); return; }
-    if ([maths, science, english].some((n) => isNaN(n) || n < 0 || n > 100)) {
-      showToast("Marks must be 0–100", "error"); return;
+  function loadStudents() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length === 50) {
+          return parsed;
+        }
+      } catch(e) {}
     }
-
-    const results = getResults();
-    if (results.some((r) => r.roll.toLowerCase() === roll.toLowerCase())) {
-      showToast("Roll number already exists", "error"); return;
+    const students = [];
+    for (let i = 0; i < 50; i++) {
+      students.push({
+        id: i + 1,
+        name: FIRST_NAMES[i] + ' ' + LAST_NAMES[i],
+        attendance: 'present',
+        marks: null,
+        resultPublished: false
+      });
     }
-
-    results.push({ id: Date.now(), name, roll, maths, science, english });
-    saveResults(results);
-
-    ["studentName","studentRoll","maths","science","english"].forEach((id) => {
-      document.getElementById(id).value = "";
-    });
-
-    renderAll();
-    showToast("Result added ✅", "success");
-  });
-
-  /* ============================================================
-     RENDER
-  ============================================================ */
-  function renderAll() {
-    renderSummary();
-    renderTable();
+    return students;
   }
 
-  function renderSummary() {
-    const results = getResults();
-    const totalStudents = results.length;
+  let students = loadStudents();
 
-    let passCount = 0, failCount = 0, classTotal = 0;
-    let topStudent = null, topPct = 0;
-    results.forEach((r) => {
-      const c = calcResult(r);
-      classTotal += c.percentage;
-      if (c.passed) passCount++; else failCount++;
-      if (c.percentage > topPct) { topPct = c.percentage; topStudent = r.name; }
-    });
+  function saveStudents() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+    const status = document.getElementById('saveStatus');
+    status.textContent = 'Saved';
+    clearTimeout(window._saveTimer);
+    window._saveTimer = setTimeout(() => { status.textContent = ''; }, 1500);
+  }
 
-    const avg = totalStudents > 0 ? (classTotal / totalStudents).toFixed(1) : "0.0";
+  const tbody = document.getElementById('tableBody');
+  const totalSpan = document.getElementById('totalStudents');
+  const publishedSpan = document.getElementById('publishedCount');
+  const marksSpan = document.getElementById('marksCount');
 
-    const cards = [
-      { label: "Total Students", value: totalStudents },
-      { label: "Passed", value: passCount },
-      { label: "Failed", value: failCount },
-      { label: "Class Average", value: avg + "%" },
-      { label: "Class Topper", value: topStudent || "—", small: true, sub: topPct.toFixed(1) + "%" }
-    ];
-    document.getElementById("summary").innerHTML = cards.map((c) => `
-      <div class="stat-card">
-        <div class="value ${c.small ? "small" : ""}">${c.value}</div>
-        <div class="label">${c.label}${c.sub ? ` • ${c.sub}` : ""}</div>
-      </div>
-    `).join("");
+  function getGrade(marks) {
+    if (marks === null || marks === undefined) return '';
+    if (marks >= 90) return 'A';
+    if (marks >= 75) return 'B';
+    if (marks >= 60) return 'C';
+    if (marks >= 40) return 'D';
+    return 'F';
+  }
+
+  function updateStats() {
+    const published = students.filter(s => s.resultPublished).length;
+    const withMarks = students.filter(s => s.marks !== null && s.marks !== undefined).length;
+    totalSpan.textContent = students.length;
+    publishedSpan.textContent = published;
+    marksSpan.textContent = withMarks;
   }
 
   function renderTable() {
-    const tbody = document.getElementById("tbody");
-    const results = getResults();
-    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    let html = '';
+    for (const s of students) {
+      const marksValue = (s.marks !== null && s.marks !== undefined) ? s.marks : '';
+      const grade = getGrade(s.marks);
+      const gradeClass = grade ? 'grade-' + grade : '';
+      const gradeHtml = grade ? `<span class="grade-badge ${gradeClass}">${grade}</span>` : '—';
+      const resultHtml = s.resultPublished
+        ? `<span class="result-badge published">Published</span>`
+        : `<span class="result-badge not-published">Not published</span>`;
 
-    const list = results.filter((r) =>
-      !q || r.name.toLowerCase().includes(q) || r.roll.toLowerCase().includes(q)
-    );
-
-    if (!list.length) {
-      tbody.innerHTML = `<tr><td colspan="11" class="empty-msg">No results. Add one above.</td></tr>`;
-      return;
+      html += `
+        <tr>
+          <td><span class="student-id">#${s.id}</span></td>
+          <td class="name-cell">${s.name}</td>
+          <td>
+            <input type="number" class="mark-input" data-id="${s.id}"
+                   min="0" max="100" step="1" placeholder="—" value="${marksValue}">
+          </td>
+          <td>${gradeHtml}</td>
+          <td>${resultHtml}</td>
+        </tr>`;
     }
+    tbody.innerHTML = html;
 
-    tbody.innerHTML = list.map((r, i) => {
-      const c = calcResult(r);
-      return `<tr>
-        <td>${i + 1}</td>
-        <td>${escapeHtml(r.name)}</td>
-        <td>${escapeHtml(r.roll)}</td>
-        <td>${r.maths}</td>
-        <td>${r.science}</td>
-        <td>${r.english}</td>
-        <td><b>${c.total}</b></td>
-        <td>${c.percentage.toFixed(1)}%</td>
-        <td><span class="grade ${c.grade}">${c.grade}</span></td>
-        <td>${c.passed ? '<span class="pass-badge">Pass</span>' : '<span class="fail-badge">Fail</span>'}</td>
-        <td><button class="del-btn" data-del="${r.id}">Delete</button></td>
-      </tr>`;
-    }).join("");
+    document.querySelectorAll('.mark-input').forEach(input => {
+      input.addEventListener('input', function() {
+        const id = parseInt(this.dataset.id);
+        const student = students.find(s => s.id === id);
+        if (!student) return;
+        const val = this.value.trim();
+        if (val === '') {
+          student.marks = null;
+        } else {
+          let num = Number(val);
+          if (!isNaN(num) && num >= 0 && num <= 100) {
+            student.marks = Math.round(num);
+          }
+        }
+        updateStats();
+      });
 
-    tbody.querySelectorAll("[data-del]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = +btn.dataset.del;
-        if (!confirm("Delete this result?")) return;
-        saveResults(getResults().filter((r) => r.id !== id));
-        renderAll();
-        showToast("Result deleted");
+      input.addEventListener('blur', function() {
+        const id = parseInt(this.dataset.id);
+        const student = students.find(s => s.id === id);
+        if (!student) return;
+        let raw = this.value.trim();
+        if (raw === '') {
+          student.marks = null;
+          this.value = '';
+          return;
+        }
+        let num = Number(raw);
+        if (isNaN(num) || num < 0) num = 0;
+        if (num > 100) num = 100;
+        num = Math.round(num);
+        student.marks = num;
+        this.value = num;
+        // re-render row's grade badge
+        renderTable();
       });
     });
+
+    updateStats();
   }
 
-  document.getElementById("searchInput").addEventListener("input", renderTable);
+  document.getElementById('publishResultsBtn').addEventListener('click', () => {
+    let count = 0;
+    students.forEach(s => {
+      if (s.marks !== null && s.marks !== undefined) {
+        s.resultPublished = true;
+        count++;
+      }
+    });
+    saveStudents();
+    renderTable();
+    if (count === 0) {
+      alert('No marks entered yet. Please enter marks before publishing.');
+    } else {
+      alert(`Results published for ${count} students.`);
+    }
+  });
 
-  /* ============================================================
-     SEED SAMPLE DATA
-  ============================================================ */
-  if (!localStorage.getItem(KEY)) {
-    const sample = [
-      { id: 1, name: "Alice Johnson", roll: "CS001", maths: 92, science: 88, english: 95 },
-      { id: 2, name: "Bob Smith",     roll: "CS002", maths: 65, science: 58, english: 72 },
-      { id: 3, name: "Carol Lee",     roll: "CS003", maths: 45, science: 30, english: 55 },
-      { id: 4, name: "David Kim",     roll: "CS004", maths: 78, science: 82, english: 80 }
-    ];
-    saveResults(sample);
-  }
+  document.getElementById('clearResultsBtn').addEventListener('click', () => {
+    if (confirm('Clear all marks and unpublish results?')) {
+      students.forEach(s => {
+        s.marks = null;
+        s.resultPublished = false;
+      });
+      saveStudents();
+      renderTable();
+    }
+  });
 
-  renderAll();
+  renderTable();
+})();
 </script>
 </body>
 </html>
