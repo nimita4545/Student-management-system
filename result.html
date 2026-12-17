@@ -252,4 +252,153 @@
     document.getElementById('cEntered').textContent = entered;
     document.getElementById('cPublished').textContent = published;
     document.getElementById('cPass').textContent = pass;
-    document
+    document.getElementById('cFail').textContent = fail;
+  }
+
+  function renderTable() {
+    const search = document.getElementById('searchBox').value.trim().toLowerCase();
+
+    let html = '';
+    let count = 0;
+
+    for (const s of students) {
+      if (search && !(s.name.toLowerCase().includes(search) || String(s.roll).includes(search))) continue;
+
+      const m = getMarks(s);
+      const grade = getGrade(m);
+      const published = isPublished(s);
+      const resultText = (m === null) ? '—' : (m >= 40 ? 'Pass' : 'Fail');
+      const resultClass = (m === null) ? 'gN' : (m >= 40 ? 'gA' : 'gF');
+      const pubHtml = published
+        ? `<span class="pub-badge pub-yes">Published</span>`
+        : `<span class="pub-badge pub-no">Not published</span>`;
+
+      html += `
+        <tr>
+          <td class="roll">${s.roll}</td>
+          <td class="name">${s.name}</td>
+          <td>
+            <input type="number" class="mark-input" data-roll="${s.roll}"
+                   min="0" max="100" step="1" placeholder="—"
+                   value="${m === null ? '' : m}" ${published ? 'disabled' : ''}>
+          </td>
+          <td><span class="grade ${grade.cls}">${grade.letter}</span></td>
+          <td><span class="grade ${resultClass}">${resultText}</span></td>
+          <td>${pubHtml}</td>
+        </tr>`;
+      count++;
+    }
+
+    if (count === 0) {
+      document.getElementById('tbody').innerHTML =
+        `<tr><td colspan="6" class="empty">No students match your search.</td></tr>`;
+    } else {
+      document.getElementById('tbody').innerHTML = html;
+    }
+
+    // attach mark input listeners
+    document.querySelectorAll('.mark-input').forEach(input => {
+      input.addEventListener('input', function() {
+        const roll = parseInt(this.dataset.roll);
+        const student = students.find(s => s.roll === roll);
+        if (!student) return;
+        const val = this.value.trim();
+        if (val === '') {
+          delete student.marks[currentSubject];
+        } else {
+          let num = Number(val);
+          if (!isNaN(num) && num >= 0 && num <= 100) {
+            student.marks[currentSubject] = Math.round(num);
+          }
+        }
+        updateChips();
+        // update grade/result cells live without full re-render to keep focus
+        const tr = this.closest('tr');
+        const cells = tr.querySelectorAll('td');
+        const grade = getGrade(student.marks[currentSubject] === undefined ? null : student.marks[currentSubject]);
+        cells[3].innerHTML = `<span class="grade ${grade.cls}">${grade.letter}</span>`;
+        const m = student.marks[currentSubject];
+        const rt = (m === undefined || m === null) ? '—' : (m >= 40 ? 'Pass' : 'Fail');
+        const rc = (m === undefined || m === null) ? 'gN' : (m >= 40 ? 'gA' : 'gF');
+        cells[4].innerHTML = `<span class="grade ${rc}">${rt}</span>`;
+      });
+
+      input.addEventListener('blur', function() {
+        const roll = parseInt(this.dataset.roll);
+        const student = students.find(s => s.roll === roll);
+        if (!student) return;
+        let raw = this.value.trim();
+        if (raw === '') {
+          delete student.marks[currentSubject];
+          this.value = '';
+          return;
+        }
+        let num = Number(raw);
+        if (isNaN(num) || num < 0) num = 0;
+        if (num > 100) num = 100;
+        num = Math.round(num);
+        student.marks[currentSubject] = num;
+        this.value = num;
+        updateChips();
+      });
+    });
+
+    updateChips();
+  }
+
+  document.getElementById('subjectSelect').addEventListener('change', function() {
+    currentSubject = this.value;
+    renderTable();
+  });
+
+  document.getElementById('searchBox').addEventListener('input', renderTable);
+
+  document.getElementById('fillAllBtn').addEventListener('click', () => {
+    students.forEach(s => {
+      if (!isPublished(s)) s.marks[currentSubject] = 0;
+    });
+    renderTable();
+  });
+
+  document.getElementById('clearMarksBtn').addEventListener('click', () => {
+    if (!confirm(`Clear all marks for ${currentSubject}?`)) return;
+    students.forEach(s => {
+      delete s.marks[currentSubject];
+      delete s.resultPublished[currentSubject];
+    });
+    saveData();
+    renderTable();
+  });
+
+  document.getElementById('publishBtn').addEventListener('click', () => {
+    let count = 0;
+    students.forEach(s => {
+      if (s.marks[currentSubject] !== undefined) {
+        s.resultPublished[currentSubject] = true;
+        count++;
+      }
+    });
+    saveData();
+    renderTable();
+    if (count === 0) {
+      alert('No marks entered yet. Type marks before publishing.');
+    } else {
+      alert(`Published results for ${count} students in ${currentSubject}.`);
+    }
+  });
+
+  document.getElementById('unpublishBtn').addEventListener('click', () => {
+    if (!confirm(`Unpublish results for ${currentSubject}?`)) return;
+    students.forEach(s => {
+      delete s.resultPublished[currentSubject];
+    });
+    saveData();
+    renderTable();
+  });
+
+  // init
+  renderTable();
+})();
+</script>
+</body>
+</html>
