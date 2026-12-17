@@ -3,256 +3,342 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Student Attendance System</title>
+<title>Attendance System</title>
 <style>
   * { box-sizing: border-box; font-family: system-ui, 'Segoe UI', Roboto, sans-serif; }
   body {
-    background: #f4f7fc; margin: 0; padding: 20px;
+    background: #eef2f7; margin: 0; padding: 20px;
     display: flex; flex-direction: column; align-items: center; min-height: 100vh;
   }
-  .container {
-    max-width: 1200px; width: 100%; background: white;
-    border-radius: 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.08);
-    padding: 28px 28px 36px;
+  .wrap {
+    max-width: 1240px; width: 100%; background: #fff;
+    border-radius: 22px; box-shadow: 0 16px 40px rgba(15,23,42,0.08);
+    padding: 26px 26px 34px;
   }
-  h1 { font-size: 2rem; font-weight: 500; color: #1e293b; margin: 0 0 6px 0; }
-  .subhead {
-    color: #475569; margin-bottom: 24px; font-size: 0.95rem;
-    border-left: 4px solid #3b82f6; padding-left: 14px;
-    background: #f8fafc; border-radius: 0 10px 10px 0; line-height: 1.5;
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 14px; margin-bottom: 20px;
   }
-  .nav { margin-bottom: 22px; }
+  .title { font-size: 1.6rem; font-weight: 600; color: #0f172a; margin: 0; }
+  .title small { display: block; font-size: 0.85rem; font-weight: 400; color: #64748b; margin-top: 4px; }
+  .nav { display: flex; gap: 8px; }
   .nav a {
-    display: inline-block; padding: 10px 22px; margin-right: 10px;
-    background: #e2e8f0; color: #1e293b; text-decoration: none;
-    border-radius: 40px; font-weight: 500; font-size: 0.9rem;
-    transition: all 0.15s;
+    text-decoration: none; font-size: 0.85rem; font-weight: 500;
+    padding: 8px 16px; border-radius: 30px; color: #334155;
+    background: #f1f5f9; transition: 0.15s;
   }
-  .nav a:hover { background: #cbd5e1; }
-  .nav a.active { background: #2563eb; color: white; }
-  .toolbar {
-    display: flex; flex-wrap: wrap; align-items: center;
-    justify-content: space-between; margin-bottom: 20px; gap: 14px;
+  .nav a:hover { background: #e2e8f0; }
+  .nav a.active { background: #2563eb; color: #fff; }
+
+  .panel {
+    background: #f8fafc; border: 1px solid #e2e8f0;
+    border-radius: 16px; padding: 16px 18px; margin-bottom: 18px;
   }
-  .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .row + .row { margin-top: 12px; }
+
+  input[type="text"], input[type="date"], select {
+    padding: 9px 13px; border: 1px solid #cbd5e1; border-radius: 10px;
+    font-size: 0.88rem; background: #fff; color: #0f172a;
+  }
+  input[type="text"]:focus, input[type="date"]:focus, select:focus {
+    outline: 2px solid #2563eb; border-color: transparent;
+  }
+  .search { flex: 1; min-width: 180px; }
+
   button {
-    background: white; border: 1px solid #cbd5e1; padding: 10px 20px;
-    border-radius: 40px; font-weight: 500; font-size: 0.9rem;
-    cursor: pointer; transition: all 0.15s; color: #1e293b;
+    border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
+    padding: 9px 18px; border-radius: 30px; font-size: 0.86rem;
+    font-weight: 500; cursor: pointer; transition: 0.15s;
   }
   button:hover { background: #f1f5f9; border-color: #94a3b8; }
-  button.primary {
-    background: #2563eb; border-color: #2563eb; color: white;
-    box-shadow: 0 6px 12px rgba(37,99,235,0.18);
+  button.blue { background: #2563eb; border-color: #2563eb; color: #fff; }
+  button.blue:hover { background: #1d4ed8; }
+  button.green { background: #059669; border-color: #059669; color: #fff; }
+  button.green:hover { background: #047857; }
+  button.red { background: #dc2626; border-color: #dc2626; color: #fff; }
+  button.red:hover { background: #b91c1c; }
+  button.sm { padding: 6px 12px; font-size: 0.78rem; }
+
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    font-size: 0.78rem; font-weight: 600; padding: 5px 12px;
+    border-radius: 30px; background: #fff; border: 1px solid #e2e8f0;
+    color: #475569;
   }
-  button.primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
-  button.success {
-    background: #059669; border-color: #059669; color: white;
-  }
-  button.success:hover { background: #047857; border-color: #047857; }
-  .stats {
-    display: flex; gap: 26px; background: #f8fafc; padding: 12px 24px;
-    border-radius: 60px; font-weight: 500; color: #1e293b;
-    border: 1px solid #e2e8f0; font-size: 0.9rem;
-  }
-  table {
-    width: 100%; border-collapse: collapse; background: white;
-    border-radius: 16px; overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.03); font-size: 0.9rem;
-  }
+  .chip b { color: #0f172a; }
+  .chip.present b { color: #047857; }
+  .chip.absent b { color: #b91c1c; }
+  .chip.late b { color: #b45309; }
+
+  .table-scroll { overflow-x: auto; border-radius: 14px; border: 1px solid #e2e8f0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; background: #fff; }
   th {
-    text-align: left; padding: 12px; background: #f1f5f9;
-    font-weight: 600; color: #1e293b; border-bottom: 2px solid #cbd5e1;
-    font-size: 0.8rem; letter-spacing: 0.02em; text-transform: uppercase;
+    text-align: left; padding: 11px 14px; background: #f1f5f9;
+    font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em;
+    color: #475569; font-weight: 700; border-bottom: 2px solid #e2e8f0;
+    position: sticky; top: 0;
   }
-  td { padding: 9px 12px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+  td { padding: 9px 14px; border-bottom: 1px solid #eef2f7; vertical-align: middle; }
   tr:last-child td { border-bottom: none; }
-  .student-id {
-    font-weight: 600; color: #0f172a; background: #f1f5f9;
-    border-radius: 30px; padding: 4px 10px; display: inline-block;
-    font-size: 0.8rem; min-width: 56px; text-align: center;
+  tr:hover td { background: #fafbfd; }
+
+  .roll { font-weight: 700; color: #0f172a; }
+  .name { font-weight: 500; color: #0f172a; }
+
+  .status-group { display: inline-flex; gap: 6px; }
+  .status-btn {
+    border: 1px solid #e2e8f0; background: #fff; color: #475569;
+    padding: 5px 11px; border-radius: 20px; font-size: 0.76rem;
+    font-weight: 600; cursor: pointer; transition: 0.12s;
   }
-  .name-cell { font-weight: 500; color: #0f172a; white-space: nowrap; }
-  .action-select {
-    padding: 6px 12px; border-radius: 30px; border: 1px solid #cbd5e1;
-    background: white; font-size: 0.85rem; cursor: pointer; width: 120px;
-  }
-  .scroll-wrapper { overflow-x: auto; border-radius: 16px; margin-bottom: 12px; }
-  .footer-note {
-    margin-top: 10px; font-size: 0.85rem; color: #64748b;
-    display: flex; justify-content: space-between; align-items: center;
-  }
-  .save-status { color: #059669; font-weight: 500; }
-  .save-status.saving { color: #d97706; }
+  .status-btn:hover { background: #f1f5f9; }
+  .status-btn.p-on { background: #059669; border-color: #059669; color: #fff; }
+  .status-btn.a-on { background: #dc2626; border-color: #dc2626; color: #fff; }
+  .status-btn.l-on { background: #d97706; border-color: #d97706; color: #fff; }
+
+  .empty { text-align: center; color: #94a3b8; padding: 30px; font-size: 0.9rem; }
+  .save-msg { font-size: 0.8rem; color: #059669; font-weight: 500; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
 </style>
 </head>
 <body>
-<div class="container">
-  <h1>Attendance System</h1>
-  <div class="subhead">50 students · Mark attendance and submit</div>
-
-  <div class="nav">
-    <a href="attendance.html" class="active">Attendance</a>
-    <a href="result.html">Result / Marks</a>
-  </div>
-
-  <div class="toolbar">
-    <div class="btn-group">
-      <button id="markAllPresentBtn" class="primary">Mark all present</button>
-      <button id="submitAttendanceBtn" class="primary">Submit attendance</button>
-      <button id="resetBtn">Reset</button>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <h1 class="title">Attendance<small>50 students · daily attendance register</small></h1>
     </div>
-    <div class="stats">
-      <span>Total: <strong id="totalStudents">50</strong></span>
-      <span>Present: <strong id="presentCount">0</strong></span>
-      <span>Absent: <strong id="absentCount">0</strong></span>
-      <span>Late: <strong id="lateCount">0</strong></span>
+    <div class="nav">
+      <a href="index.html">Home</a>
+      <a href="attendance.html" class="active">Attendance</a>
+      <a href="result.html">Result</a>
     </div>
   </div>
 
-  <div class="scroll-wrapper">
+  <div class="panel">
+    <div class="row">
+      <input type="date" id="datePicker">
+      <input type="text" id="searchBox" class="search" placeholder="Search student by name or roll number...">
+      <select id="filterSelect">
+        <option value="all">All students</option>
+        <option value="present">Present only</option>
+        <option value="absent">Absent only</option>
+        <option value="late">Late only</option>
+      </select>
+      <button id="markAllPresent" class="blue">Mark all present</button>
+      <button id="markAllAbsent">Mark all absent</button>
+    </div>
+    <div class="row">
+      <div class="chips">
+        <span class="chip present">Present <b id="cPresent">0</b></span>
+        <span class="chip absent">Absent <b id="cAbsent">0</b></span>
+        <span class="chip late">Late <b id="cLate">0</b></span>
+        <span class="chip">Total <b id="cTotal">50</b></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-scroll">
     <table>
       <thead>
         <tr>
-          <th>ID</th>
+          <th style="width:70px">Roll</th>
           <th>Student Name</th>
-          <th>Attendance</th>
+          <th style="width:250px">Attendance Status</th>
+          <th style="width:120px">Time Marked</th>
         </tr>
       </thead>
-      <tbody id="tableBody"></tbody>
+      <tbody id="tbody"></tbody>
     </table>
   </div>
 
-  <div class="footer-note">
-    <span>Attendance is saved automatically when you submit.</span>
-    <span id="saveStatus" class="save-status"></span>
+  <div class="actions">
+    <button id="submitBtn" class="green">Submit attendance</button>
+    <button id="resetDayBtn">Reset today's attendance</button>
+    <span id="saveMsg" class="save-msg"></span>
   </div>
 </div>
 
 <script>
 (function() {
-  const STORAGE_KEY = 'studentSystemData_v1';
-  const FIRST_NAMES = [
-    "Aarav","Vivaan","Aditya","Vihaan","Arjun","Sai","Reyansh","Ayaan","Krishna","Ishaan",
+  const STORAGE_KEY = 'sms_students_v2';
+  const FIRST = ["Aarav","Vivaan","Aditya","Vihaan","Arjun","Sai","Reyansh","Ayaan","Krishna","Ishaan",
     "Ananya","Diya","Aadhya","Saanvi","Pari","Anika","Navya","Avni","Myra","Sara",
     "Rohan","Aryan","Kabir","Dhruv","Rudra","Yash","Vedant","Aarush","Dev","Shaurya",
     "Ira","Riya","Kavya","Nitya","Tanvi","Pihu","Khushi","Siya","Trisha","Mira",
-    "Neel","Om","Parth","Ranbir","Shivansh","Tejas","Uday","Veer","Yuvan","Zain"
-  ];
-  const LAST_NAMES = [
-    "Sharma","Verma","Patel","Reddy","Nair","Iyer","Gupta","Mehta","Joshi","Desai",
+    "Neel","Om","Parth","Ranbir","Shivansh","Tejas","Uday","Veer","Yuvan","Zain"];
+  const LAST = ["Sharma","Verma","Patel","Reddy","Nair","Iyer","Gupta","Mehta","Joshi","Desai",
     "Kulkarni","Rao","Kapoor","Malhotra","Chopra","Bhatia","Sinha","Roy","Dutta","Banerjee",
     "Khan","Ahmed","Ali","Sheikh","Ansari","Qureshi","Mirza","Siddiqui","Farooqui","Rizvi",
     "Pillai","Menon","Nambiar","Thakur","Chauhan","Rathore","Solanki","Parmar","Vyas","Trivedi",
-    "Naidu","Naicker","Naidoo","Pillay","Moodley","Govender","Singh","Kaur","Gill","Sandhu"
-  ];
+    "Naidu","Naicker","Naidoo","Pillay","Moodley","Govender","Singh","Kaur","Gill","Sandhu"];
 
-  function loadStudents() {
+  function todayISO() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+
+  function loadData() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       try {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length === 50) {
-          return parsed;
-        }
+        if (Array.isArray(parsed) && parsed.length === 50) return parsed;
       } catch(e) {}
     }
-    // create fresh 50 students
     const students = [];
     for (let i = 0; i < 50; i++) {
       students.push({
-        id: i + 1,
-        name: FIRST_NAMES[i] + ' ' + LAST_NAMES[i],
-        attendance: 'present',
-        marks: null,
-        resultPublished: false
+        roll: i + 1,
+        name: FIRST[i] + ' ' + LAST[i],
+        attendance: {},       // date -> { status, time }
+        marks: {},            // subject -> number
+        resultPublished: {}   // subject -> true/false
       });
     }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
     return students;
   }
 
-  let students = loadStudents();
+  let students = loadData();
+  let currentDate = todayISO();
 
-  function saveStudents() {
+  function saveData() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
-    const status = document.getElementById('saveStatus');
-    status.textContent = 'Saved';
-    status.classList.remove('saving');
-    clearTimeout(window._saveTimer);
-    window._saveTimer = setTimeout(() => { status.textContent = ''; }, 1500);
+    const msg = document.getElementById('saveMsg');
+    msg.textContent = 'Saved';
+    clearTimeout(window._t);
+    window._t = setTimeout(() => msg.textContent = '', 1500);
   }
 
-  const tbody = document.getElementById('tableBody');
-  const totalSpan = document.getElementById('totalStudents');
-  const presentSpan = document.getElementById('presentCount');
-  const absentSpan = document.getElementById('absentCount');
-  const lateSpan = document.getElementById('lateCount');
+  function getAttendance(student, date) {
+    return student.attendance[date] || { status: 'present', time: '' };
+  }
 
-  function updateStats() {
-    const present = students.filter(s => s.attendance === 'present').length;
-    const absent = students.filter(s => s.attendance === 'absent').length;
-    const late = students.filter(s => s.attendance === 'late').length;
-    totalSpan.textContent = students.length;
-    presentSpan.textContent = present;
-    absentSpan.textContent = absent;
-    lateSpan.textContent = late;
+  function setAttendance(student, date, status) {
+    const now = new Date();
+    const time = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+    student.attendance[date] = { status, time };
+  }
+
+  function updateChips() {
+    let p=0, a=0, l=0;
+    students.forEach(s => {
+      const st = getAttendance(s, currentDate).status;
+      if (st === 'present') p++;
+      else if (st === 'absent') a++;
+      else if (st === 'late') l++;
+    });
+    document.getElementById('cPresent').textContent = p;
+    document.getElementById('cAbsent').textContent = a;
+    document.getElementById('cLate').textContent = l;
+    document.getElementById('cTotal').textContent = students.length;
   }
 
   function renderTable() {
+    const search = document.getElementById('searchBox').value.trim().toLowerCase();
+    const filter = document.getElementById('filterSelect').value;
+
     let html = '';
+    let count = 0;
+
     for (const s of students) {
-      const isPresent = s.attendance === 'present';
-      const isAbsent = s.attendance === 'absent';
-      const isLate = s.attendance === 'late';
+      if (search && !(s.name.toLowerCase().includes(search) || String(s.roll).includes(search))) continue;
+      const att = getAttendance(s, currentDate);
+      if (filter !== 'all' && att.status !== filter) continue;
+
+      const pOn = att.status === 'present' ? 'p-on' : '';
+      const aOn = att.status === 'absent' ? 'a-on' : '';
+      const lOn = att.status === 'late' ? 'l-on' : '';
+
       html += `
         <tr>
-          <td><span class="student-id">#${s.id}</span></td>
-          <td class="name-cell">${s.name}</td>
+          <td class="roll">${s.roll}</td>
+          <td class="name">${s.name}</td>
           <td>
-            <select class="action-select attendance-select" data-id="${s.id}">
-              <option value="present" ${isPresent ? 'selected' : ''}>Present</option>
-              <option value="absent" ${isAbsent ? 'selected' : ''}>Absent</option>
-              <option value="late" ${isLate ? 'selected' : ''}>Late</option>
-            </select>
+            <div class="status-group" data-roll="${s.roll}">
+              <button class="status-btn p-on ${pOn}" data-status="present">Present</button>
+              <button class="status-btn a-on ${aOn}" data-status="absent">Absent</button>
+              <button class="status-btn l-on ${lOn}" data-status="late">Late</button>
+            </div>
           </td>
+          <td>${att.time || '—'}</td>
         </tr>`;
+      count++;
     }
-    tbody.innerHTML = html;
 
-    document.querySelectorAll('.attendance-select').forEach(sel => {
-      sel.addEventListener('change', function() {
-        const id = parseInt(this.dataset.id);
-        const student = students.find(s => s.id === id);
-        if (student) {
-          student.attendance = this.value;
-          updateStats();
-        }
+    if (count === 0) {
+      document.getElementById('tbody').innerHTML =
+        `<tr><td colspan="4" class="empty">No students match your search or filter.</td></tr>`;
+    } else {
+      document.getElementById('tbody').innerHTML = html;
+    }
+
+    // attach status button listeners
+    document.querySelectorAll('.status-group').forEach(group => {
+      const roll = parseInt(group.dataset.roll);
+      const student = students.find(s => s.roll === roll);
+      if (!student) return;
+      group.querySelectorAll('.status-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const status = btn.dataset.status;
+          setAttendance(student, currentDate, status);
+          renderTable();
+          updateChips();
+        });
       });
     });
-    updateStats();
   }
 
-  document.getElementById('markAllPresentBtn').addEventListener('click', () => {
-    students.forEach(s => s.attendance = 'present');
+  // date picker
+  const datePicker = document.getElementById('datePicker');
+  datePicker.value = currentDate;
+  datePicker.addEventListener('change', () => {
+    currentDate = datePicker.value || todayISO();
     renderTable();
+    updateChips();
   });
 
-  document.getElementById('submitAttendanceBtn').addEventListener('click', () => {
-    saveStudents();
-    const present = students.filter(s => s.attendance === 'present').length;
-    const absent = students.filter(s => s.attendance === 'absent').length;
-    const late = students.filter(s => s.attendance === 'late').length;
-    alert(`Attendance submitted.\nPresent: ${present} | Absent: ${absent} | Late: ${late}`);
+  document.getElementById('searchBox').addEventListener('input', renderTable);
+  document.getElementById('filterSelect').addEventListener('change', renderTable);
+
+  document.getElementById('markAllPresent').addEventListener('click', () => {
+    students.forEach(s => setAttendance(s, currentDate, 'present'));
+    renderTable();
+    updateChips();
   });
 
-  document.getElementById('resetBtn').addEventListener('click', () => {
-    if (confirm('Reset all attendance to Present?')) {
-      students.forEach(s => s.attendance = 'present');
-      renderTable();
-    }
+  document.getElementById('markAllAbsent').addEventListener('click', () => {
+    students.forEach(s => setAttendance(s, currentDate, 'absent'));
+    renderTable();
+    updateChips();
   });
 
+  document.getElementById('submitBtn').addEventListener('click', () => {
+    saveData();
+    let p=0, a=0, l=0;
+    students.forEach(s => {
+      const st = getAttendance(s, currentDate).status;
+      if (st === 'present') p++;
+      else if (st === 'absent') a++;
+      else if (st === 'late') l++;
+    });
+    alert(`Attendance submitted for ${currentDate}\nPresent: ${p} | Absent: ${a} | Late: ${l}`);
+  });
+
+  document.getElementById('resetDayBtn').addEventListener('click', () => {
+    if (!confirm(`Reset attendance for ${currentDate} to all Present?`)) return;
+    students.forEach(s => {
+      delete s.attendance[currentDate];
+    });
+    saveData();
+    renderTable();
+    updateChips();
+  });
+
+  // init
   renderTable();
+  updateChips();
 })();
 </script>
 </body>
