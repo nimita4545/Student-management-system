@@ -1,43 +1,90 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>Student Portal</title>
-  <style>
-    body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8;
-           min-height: 100vh; display: flex; align-items: center;
-           justify-content: center; padding: 20px; }
-    .hub { max-width: 600px; text-align: center; }
-    .hub h1 { color: #1e3a8a; margin-bottom: 6px; }
-    .hub p { color: #64748b; margin-bottom: 30px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .tile { display: block; text-decoration: none; background: #fff;
-            border: 1px solid #e2e8f0; border-radius: 14px; padding: 24px;
-            color: #1e3a8a; box-shadow: 0 3px 10px rgba(30,58,138,0.08);
-            transition: transform 0.15s, box-shadow 0.15s; }
-    .tile:hover { transform: translateY(-3px);
-                  box-shadow: 0 8px 20px rgba(30,58,138,0.15); }
-    .tile .emoji { font-size: 2.4rem; display: block; margin-bottom: 10px; }
-    .tile h2 { font-size: 1.1rem; margin-bottom: 6px; }
-    .tile p { font-size: 0.82rem; color: #64748b; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Management System</title>
+<style>
+  * { box-sizing: border-box; font-family: system-ui, 'Segoe UI', Roboto, sans-serif; }
+  body {
+    background: #f4f7fc; margin: 0; padding: 20px;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh;
+  }
+  .card {
+    max-width: 820px; width: 100%; background: white;
+    border-radius: 28px; box-shadow: 0 14px 36px rgba(0,0,0,0.08);
+    padding: 44px 40px 48px; text-align: center;
+  }
+  h1 {
+    font-size: 2.2rem; font-weight: 500; color: #1e293b;
+    margin: 0 0 10px 0; letter-spacing: -0.02em;
+  }
+  .subhead {
+    color: #475569; font-size: 1rem; margin: 0 auto 36px auto;
+    max-width: 560px; line-height: 1.6;
+  }
+  .links {
+    display: flex; gap: 22px; flex-wrap: wrap;
+    justify-content: center; margin-bottom: 34px;
+  }
+  .link-card {
+    flex: 1 1 240px; max-width: 320px;
+    display: block; padding: 28px 22px;
+    border-radius: 22px; text-decoration: none;
+    border: 1px solid #e2e8f0;
+    transition: all 0.18s;
+    background: #f8fafc;
+  }
+  .link-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 30px rgba(0,0,0,0.08);
+    border-color: #cbd5e1;
+  }
+  .link-card .icon {
+    font-size: 2.2rem; margin-bottom: 12px; display: block;
+  }
+  .link-card h2 {
+    margin: 0 0 8px 0; font-size: 1.2rem;
+    font-weight: 600; color: #0f172a;
+  }
+  .link-card p {
+    margin: 0; font-size: 0.9rem; color: #64748b; line-height: 1.5;
+  }
+  .link-card.attendance { border-left: 6px solid #2563eb; }
+  .link-card.result { border-left: 6px solid #059669; }
+  .footer-note {
+    font-size: 0.85rem; color: #94a3b8;
+    border-top: 1px solid #e2e8f0; padding-top: 22px;
+  }
+  .footer-note strong { color: #475569; }
+</style>
 </head>
 <body>
-  <div class="hub">
-    <h1>🎓 Student Portal</h1>
-    <p>Choose a module</p>
-    <div class="grid">
-      <a class="tile" href="attendance.html">
-        <span class="emoji">📋</span>
-        <h2>Attendance</h2>
-        <p>Track daily student attendance</p>
-      </a>
-      <a class="tile" href="result.html">
-        <span class="emoji">📊</span>
-        <h2>Results</h2>
-        <p>Marks, grades & class performance</p>
-      </a>
-    </div>
+<div class="card">
+  <h1>Student Management System</h1>
+  <div class="subhead">
+    Manage attendance and results for 50 students.
+    Data stays synced between both pages on this device.
   </div>
+
+  <div class="links">
+    <a href="attendance.html" class="link-card attendance">
+      <span class="icon">📋</span>
+      <h2>Attendance</h2>
+      <p>Mark students Present, Absent, or Late and submit attendance.</p>
+    </a>
+    <a href="result.html" class="link-card result">
+      <span class="icon">📊</span>
+      <h2>Result / Marks</h2>
+      <p>Enter marks, auto-calculate grades, and publish results.</p>
+    </a>
+  </div>
+
+  <div class="footer-note">
+    <strong>Tip:</strong> Open this <code>index.html</code> file in your browser.
+    Both pages share data via <code>localStorage</code> — no server needed.
+  </div>
+</div>
 </body>
 </html>
